@@ -125,6 +125,7 @@ should target this file (`CHANGELOG_NEXT`).
 * Fixed incorrect runtime case tree building caused by erasure (#1974, #2790).
 * Added a check that the type of a case expression matches the expected type (#2354).
 * Fixed linearity checking of function domains (#3913).
+* Preserve explicitly specified multiplicities of lambda arguments (#3914).
 
 ### Building/Packaging changes
 
