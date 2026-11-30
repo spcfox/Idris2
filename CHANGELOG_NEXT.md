@@ -122,6 +122,11 @@ should target this file (`CHANGELOG_NEXT`).
 * Fixed weighted edit distance for empty strings (name suggestions)
 * Fixed generated names from record updates leaking into hole contexts
   and being usable in source code (#3960).
+* Fixed `%auto_lazy` behavior (#3416).
+* Fixed unification of nested and dotted lazy types (#3923).
+* Fixed checking lambdas against delayed and dotted expected function types (#3418).
+* Fixed linearity checking for lazy values (#2910).
+* Corrected the reported error for non linear patterns.
 
 ### Building/Packaging changes
 
