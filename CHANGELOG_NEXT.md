@@ -124,6 +124,10 @@ should target this file (`CHANGELOG_NEXT`).
   and being usable in source code (#3960).
 * Fixed incorrect runtime case tree building caused by erasure (#1974, #2790).
 * Added a check that the type of a case expression matches the expected type (#2354).
+* Fixed impossible-clause elaboration in nested functions, including `where`,
+  `let`, and `parameters` blocks.
+* Improved elaboration of impossible clauses by using unification
+  (#1455, #2325, #2916, #3644).
 
 ### Building/Packaging changes
 
