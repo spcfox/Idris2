@@ -1,0 +1,12 @@
+:s a -> b -> a
+:s a -> b -> b
+:s b -> a -> b
+:s b -> a -> a
+:s forall a, b. a -> b -> a
+:s forall a, b. a -> b -> b
+:s forall a, b. b -> a -> b
+:s forall a, b. b -> a -> a
+:s forall b, a. a -> b -> a
+:s forall b, a. a -> b -> b
+:s forall b, a. b -> a -> b
+:s forall b, a. b -> a -> a

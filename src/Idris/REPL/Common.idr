@@ -270,6 +270,7 @@ equivTypes ty1 ty2 =
      True <- pure (!(getArity defs Env.empty ty1) == !(getArity defs Env.empty ty2))
        | False => pure False
      _ <- newRef UST initUState
+     update UST { nextName := 10000 } -- avoid name clashes with existing names
      b <- catch
            (do res <- unify inTerm EmptyFC Env.empty ty1 ty2
                case res of

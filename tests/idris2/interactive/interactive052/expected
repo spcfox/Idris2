@@ -1,0 +1,20 @@
+Main> 
+Main> 
+Main> 
+Main> 
+Main> 
+Main> 
+Main> Prelude.const : a -> b -> a
+  Constant function.  Ignores its second argument.
+  Totality: total
+  Visibility: public export
+Main> 
+Main> Prelude.const : a -> b -> a
+  Constant function.  Ignores its second argument.
+  Totality: total
+  Visibility: public export
+Main> 
+Main> 
+Main> 
+Main> 
+Bye for now!
