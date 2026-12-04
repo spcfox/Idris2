@@ -66,10 +66,15 @@ findTyName defs env n (Bind _ x b@(PVar _ c p ty) sc)
       -- Take the first one, which is the most recently bound
     = if n == x
          then do tynf <- nf defs env ty
-                 case tynf of
+                 case cleanType tynf of
                       NTCon _ tyn _ _ => pure $ Just tyn
                       _ => pure Nothing
          else findTyName defs (b :: env) n sc
+  where
+    cleanType : NF vars -> NF vars
+    cleanType (NDelayed _ _ ty) = cleanType ty
+    cleanType (NErased _ (Dotted ty)) = cleanType ty
+    cleanType ty = ty
 findTyName defs env n (Bind _ x b sc) = findTyName defs (b :: env) n sc
 findTyName _ _ _ _ = pure Nothing
 
