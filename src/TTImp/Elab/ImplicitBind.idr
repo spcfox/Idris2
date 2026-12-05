@@ -558,11 +558,13 @@ checkBindHere rig elabinfo nest env fc bindmode tm exp
                               _ => inTerm
          solveConstraints solvemode Normal
 
+         logTerm "elab.implicits" 5 "Looking for delayed in " tmv
          ust <- get UST
          catch (retryDelayed solvemode (delayedElab ust))
                (\err =>
                   do update UST { delayedElab := [] }
                      throw err)
+         solveConstraintsAfter constart solvemode MatchArgs
 
          -- Check all the patterns standing for polymorphic variables are
          -- indeed polymorphic
