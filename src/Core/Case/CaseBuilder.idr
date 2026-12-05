@@ -1027,7 +1027,7 @@ mkPat True args orig (As fc _ (Ref _ Bound n) ptm)
 mkPat True args orig (As fc _ _ ptm)
     = mkPat True [] orig ptm
 mkPat True args orig (TDelay fc r ty p)
-    = pure $ PDelay fc r !(mkPat True [] orig ty) !(mkPat True [] orig p)
+    = pure $ PDelay fc r !(mkPat True [] ty ty) !(mkPat True [] p p)
 mkPat True args orig (PrimVal fc $ PrT c) -- Primitive type constant
     = pure $ PTyCon fc (UN (Basic $ show c)) 0 []
 mkPat True args orig (PrimVal fc c) = pure $ PConst fc c -- Non-type constant

@@ -1641,6 +1641,10 @@ checkDots
                    -- If any of the things we solved have the same definition,
                    -- we've sneaked a non-linear pattern variable in
                    argsSame <- checkArgsSame (namesSolved cs)
+                   log "unify.constraint" 5 $ "Dot pattern match check: "
+                                           ++ "\n  Constrains: " ++ show (constraints cs)
+                                           ++ "\n  Dot solved: " ++ show dotSolved
+                                           ++ "\n  Args same: " ++ show argsSame
                    when (not (isNil (constraints cs))
                             || dotSolved || argsSame) $
                       throw (InternalError "Dot pattern match fail"))

@@ -168,6 +168,8 @@ updateArg allvars var con (INamedApp fc f n a)
                           !(updateArg allvars var con a)
 updateArg allvars var con (IAs fc nameFC s n p)
     = updateArg allvars var con p
+updateArg allvars var con (IDelay fc tm)
+    = pure $ IDelay fc !(updateArg allvars var con tm)
 updateArg allvars var con tm = pure $ Implicit (getFC tm) True
 
 update : {auto c : Ref Ctxt Defs} ->
@@ -222,7 +224,9 @@ findUpdates defs (IVar fc n) (IVar _ n')
                  case lookup n' (namemap u) of
                       Nothing => put UPD ({ namemap $= ((n', n) ::) } u)
                       Just nm => put UPD ({ updates $= ((n, IVar fc nm) ::) } u)
+findUpdates defs x@(IVar fc n) (IDelay _ tm) = findUpdates defs x tm
 findUpdates defs (IVar fc n) tm = recordUpdate fc n tm
+findUpdates defs (IDelay fc tm) (IDelay _ tm') = findUpdates defs tm tm'
 findUpdates defs (IApp _ f a) (IApp _ f' a')
     = do findUpdates defs f f'
          findUpdates defs a a'
@@ -321,7 +325,9 @@ getSplitsLHS fc envlen lhs_in n
             | SplitFail err => pure (SplitFail err)
 
          rawlhs <- map (map rawName) $ unelabNoSugar Env.empty lhs
+         log "interaction.casesplit" 3 $ "Raw LHS: " ++ show rawlhs
          trycases <- traverse (\c => newLHS fc envlen usedns n c rawlhs) cons
+         log "interaction.casesplit" 3 $ "Trying cases: " ++ show trycases
 
          let Just idx = getNameID fn (gamma defs)
              | Nothing => undefinedName fc fn
