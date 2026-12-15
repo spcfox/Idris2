@@ -36,6 +36,9 @@ export
 weaken : Usage vars -> Usage (n :: vars)
 weaken = fromList . map (mapFst weaken) . kvList
 
+(|*|) : RigCount -> Usage vars -> Usage vars
+r |*| u = map (r |*|) u
+
 use : Var vars -> RigCount -> Usage vars
 use = singleton
 
@@ -205,10 +208,10 @@ mutual
   lcheck rig erase env (Bind fc nm b sc)
       = do log "quantity" 15 "lcheck Bind"
            (b', bt, usedb) <- lcheckBinder rig erase env b
-           (sc', sct, usedsc) <- lcheck rig erase (b' :: env) sc
+           (sc', sct, usedsc) <- lcheck (if isErased rig then erased else linear) erase (b' :: env) sc
 
-           when (not erase && not isPi) $ do
-             let expected = multiplicity b |*| rig
+           unless (erase || isPi || isErased rig) $ do
+             let expected = multiplicity b
              let used_in = getUsage first usedsc
              used <- case expected |-| used_in of
                           Just r => do holeFound <- updateHoleUsage r first [] sc'
@@ -219,12 +222,13 @@ mutual
              checkUsageOK fc nm used expected
 
            defs <- get Ctxt
-           discharge defs env fc nm b' bt sc' sct (usedb `mergeUsage` strengthen usedsc)
+           discharge defs env fc nm b' bt sc' sct
+                      (mergeUsage usedb (strengthen usedsc))
     where
       isPi : Bool
       isPi = case b of
-                 Pi {} => True
-                 _ => False
+                  Pi {} => True
+                  _ => False
 
   lcheck rig erase env (App fc f a)
       = do logC "quantity" 15 $ do pure "lcheck App \{show !(toFullNames f)} \{show !(toFullNames a)}"

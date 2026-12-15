@@ -150,9 +150,10 @@ checkLambda : {vars : _} ->
               (expTy : Maybe (Glued vars)) ->
               Core (Term vars, Glued vars)
 checkLambda rig elabinfo nest env fc rigl info n argTy scope Nothing
-    = inferLambda rig elabinfo nest env fc rigl info n argTy scope Nothing
+    = do let rig = if isErased rig then erased else linear
+         inferLambda rig elabinfo nest env fc rigl info n argTy scope Nothing
 checkLambda rig elabinfo nest env fc rigl info n argTy scope (Just expty_in)
-    = do let rig = if isErased rig then erased else linear -- TODO: why it's important?
+    = do let rig = if isErased rig then erased else linear
          let solvemode = case elabMode elabinfo of
                               InLHS _ => inLHS
                               _ => inTerm
