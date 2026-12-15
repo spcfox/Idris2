@@ -59,13 +59,17 @@ checkAs rig elabinfo nest env fc nameFC side n_in pat topexp
     -- better if it's the pattern (UseLeft)
     rigPat' : UseSide -> RigCount
     rigPat' UseLeft = rig
-    rigPat' UseRight = if isIdempotent rig then rig else plusNeutral
+    rigPat' UseRight = if isIdempotent rig && erased <= rig
+                          then rig
+                          else plusNeutral
 
     rigPat : RigCount
     rigPat = rigPat' side
 
     rigAs' : UseSide -> RigCount
-    rigAs' UseLeft = if isIdempotent rig then rig else plusNeutral
+    rigAs' UseLeft = if isIdempotent rig && erased <= rig
+                        then rig
+                        else plusNeutral
     rigAs' UseRight = rig
 
     rigAs : RigCount
