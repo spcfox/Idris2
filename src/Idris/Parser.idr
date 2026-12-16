@@ -657,23 +657,20 @@ mutual
   bindList fname indents
       = forget <$> sepBy1 (decoratedSymbol fname ",") (explicitBind <|> implicitBind)
     where
-      explicitBind : Rule (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm)
-      explicitBind = do
+      binderBody : PiInfo PTerm -> Rule (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm)
+      binderBody info = do
         rig <- multiplicity fname
         pat <- bounds (simpleExpr fname indents)
         ty <- option
            (PInfer (boundToFC fname pat))
            (decoratedSymbol fname ":" *> opExpr pdef fname indents)
-        pure (rig, pat, ty, Explicit)
+        pure (rig, pat, ty, info)
+
+      explicitBind : Rule (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm)
+      explicitBind = binderBody Explicit
 
       implicitBind : Rule (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm)
-      implicitBind = curly fname $ do
-        rig <- multiplicity fname
-        pat <- bounds (simpleExpr fname indents)
-        ty <- option
-           (PInfer (boundToFC fname pat))
-           (decoratedSymbol fname ":" *> opExpr pdef fname indents)
-        pure (rig, pat, ty, Implicit)
+      implicitBind = curly fname $ binderBody Implicit
 
   ||| A list of names bound to the same type
   ||| BNF:
