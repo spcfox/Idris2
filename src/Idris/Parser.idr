@@ -655,7 +655,7 @@ mutual
   bindList : OriginDesc -> IndentInfo ->
              Rule (List (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm))
   bindList fname indents
-      = forget <$> sepBy1 (decoratedSymbol fname ",") (explicitBind <|> implicitBind)
+      = forget <$> sepBy1 (decoratedSymbol fname ",") (explicitBind <|> autoImplicitBind <|> implicitBind)
     where
       binderBody : PiInfo PTerm -> Rule (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm)
       binderBody info = do
@@ -671,6 +671,14 @@ mutual
 
       implicitBind : Rule (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm)
       implicitBind = curly fname $ binderBody Implicit
+
+      autoImplicitBind : Rule (RigCount, WithBounds PTerm, PTerm, PiInfo PTerm)
+      autoImplicitBind
+          = (decoratedSymbol fname "@{" <|> (decoratedSymbol fname "{"
+                                             *> decoratedKeyword fname "auto"))
+          *> commit
+          *> binderBody AutoImplicit
+          <* decoratedSymbol fname "}"
 
   ||| A list of names bound to the same type
   ||| BNF:

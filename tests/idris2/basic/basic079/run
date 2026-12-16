@@ -1,0 +1,4 @@
+. ../../../testutils.sh
+
+check AutoImplicitLam.idr
+run MultiArg.idr
