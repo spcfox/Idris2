@@ -385,6 +385,12 @@ mutual
       $ let vfc = virtualiseFC fc in
       PLam vfc top Explicit (PRef vfc (MN "rec" 0)) (PImplicit vfc)
       $ PApp vfc (PUpdate fc fs) (PRef vfc (MN "rec" 0))
+  desugarB side ps (PApp fc (PDelayed _ r) y)
+      = pure $ IDelayed fc r !(desugarB side ps y)
+  desugarB side ps (PApp fc (PDelay _) y)
+      = pure $ IDelay fc !(desugarB side ps y)
+  desugarB side ps (PApp fc (PForce _) y)
+      = pure $ IForce fc !(desugarB side ps y)
   desugarB side ps (PApp fc x y)
       = pure $ IApp fc !(desugarB side ps x) !(desugarB side ps y)
   desugarB side ps (PAutoApp fc x y)
@@ -393,12 +399,24 @@ mutual
       = pure $ IWithApp fc !(desugarB side ps x) !(desugarB side ps y)
   desugarB side ps (PNamedApp fc x argn y)
       = pure $ INamedApp fc !(desugarB side ps x) argn !(desugarB side ps y)
-  desugarB side ps (PDelayed fc r ty)
-      = pure $ IDelayed fc r !(desugarB side ps ty)
-  desugarB side ps (PDelay fc tm)
-      = pure $ IDelay fc !(desugarB side ps tm)
-  desugarB side ps (PForce fc tm)
-      = pure $ IForce fc !(desugarB side ps tm)
+  desugarB side ps (PDelayed fc r)
+      = desugarB side ps $
+        let vfc = virtualiseFC fc
+            arg = PRef vfc (MN "arg" 0) in
+        PLam vfc top Explicit arg (PImplicit vfc) $
+             PApp vfc (PDelayed fc r) arg
+  desugarB side ps (PDelay fc)
+      = desugarB side ps $
+        let vfc = virtualiseFC fc
+            arg = PRef vfc (MN "arg" 0) in
+        PLam vfc top Explicit arg (PImplicit vfc) $
+             PApp vfc (PDelay fc) arg
+  desugarB side ps (PForce fc)
+      = desugarB side ps $
+        let vfc = virtualiseFC fc
+            arg = PRef vfc (MN "arg" 0) in
+        PLam vfc top Explicit arg (PImplicit vfc) $
+             PApp vfc (PForce fc) arg
   desugarB side ps (PEq fc l r)
       = do l' <- desugarB side ps l
            r' <- desugarB side ps r

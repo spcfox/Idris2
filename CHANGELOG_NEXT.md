@@ -117,6 +117,9 @@ should target this file (`CHANGELOG_NEXT`).
 * Fixed weighted edit distance for empty strings (name suggestions)
 * Fixed generated names from record updates leaking into hole contexts
   and being usable in source code (#3960).
+* Allow using the lazy primitives `Lazy`, `Inf`, `Delay` and `Force` without an
+  argument. They now desugar to lambdas, allowing them to be used as function
+  values (e.g. `map Delay`, `Lazy $ List a`).
 
 ### Building/Packaging changes
 

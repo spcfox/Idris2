@@ -1,0 +1,8 @@
+:printdef makeLazy
+:printdef makeLazies
+:printdef makeLazies'
+:printdef delay'
+:printdef force'
+:printdef mapDelay
+:printdef mapDelay'
+:printdef replicate
