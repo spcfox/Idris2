@@ -1,0 +1,10 @@
+:printdef makeLazy
+:printdef makeLazies
+:printdef makeLazies'
+:printdef delayList
+:printdef forceList
+:printdef mapDelay
+:printdef mapDelay'
+:printdef isJustLazy
+:t Main.(::)
+:printdef replicate

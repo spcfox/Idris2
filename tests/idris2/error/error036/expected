@@ -1,0 +1,11 @@
+1/1: Building DelayParse (DelayParse.idr)
+Error: While processing right hand side of go. Can't infer delay type
+
+DelayParse:13:18--13:37
+ 09 |
+ 10 | public export
+ 11 | go : a -> (a -> a) -> MyStream
+ 12 | go initA fn =
+ 13 |   (::) initA fn (Delay (fn initA) fn)
+                       ^^^^^^^^^^^^^^^^^^^
+
