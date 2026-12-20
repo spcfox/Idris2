@@ -731,6 +731,7 @@ fastConcat : List String -> String
 -- list the String and List monoids copy their accumulator at every step.
 %transform "fastConcatMap" concatMap {t = List} {m = String} f xs = fastConcat (map f xs)
 %transform "listConcatMap" concatMap {t = List} {m = List b} f xs = listBindOnto f [] xs
+%transform "listConcat" concat {t = List} {a = List b} = listBindOnto {b} id []
 
 ||| Check if something is a member of a list using a custom comparison.
 public export
