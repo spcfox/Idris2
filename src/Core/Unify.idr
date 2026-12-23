@@ -1202,9 +1202,9 @@ mutual
       = do defs <- get Ctxt
            if !(convert defs env x y)
                then pure success
-               else unifyBothApps (lower mode) loc env xfc fx axs yfc fy ays
+               else unifyBothApps mode loc env xfc fx axs yfc fy ays
   unifyNoEta mode loc env (NApp xfc fx axs) (NApp yfc fy ays)
-      = unifyBothApps (lower mode) loc env xfc fx axs yfc fy ays
+      = unifyBothApps mode loc env xfc fx axs yfc fy ays
   unifyNoEta mode loc env x (NErased _ (Dotted y)) = unifyNoEta mode loc env x y
   unifyNoEta mode loc env (NErased _ (Dotted x)) y = unifyNoEta mode loc env x y
   unifyNoEta mode loc env (NApp xfc hd args) y
