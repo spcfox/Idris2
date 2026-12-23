@@ -122,6 +122,8 @@ should target this file (`CHANGELOG_NEXT`).
 * Fixed weighted edit distance for empty strings (name suggestions)
 * Fixed generated names from record updates leaking into hole contexts
   and being usable in source code (#3960).
+* Fix type checking in delayed elaboration: ensure that the elaborated term is
+  checked against the expected type (#2354).
 
 ### Building/Packaging changes
 
