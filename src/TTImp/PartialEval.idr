@@ -126,61 +126,9 @@ getSpecPats : {auto c : Ref Ctxt Defs} ->
               List (Nat, ClosedTerm) -> -- Just the static ones
               List (vs ** (Env Term vs, Term vs, Term vs)) ->
               Core (Maybe (List ImpClause))
-getSpecPats fc pename fn stk fnty args sargs pats
-   = do -- First, see if all the specialised positions are variables. If so,
-        -- substitute the arguments directly into the RHS
-        let Nothing = specByVar sargs pats
-            | Just specpats =>
-                   do ps <- traverse (unelabPat pename) specpats
-                      pure (Just ps)
-        -- Otherwise, build a new definition by taking the remaining arguments
-        -- on the lhs, and using the specialised function application on the rhs.
-        -- Then, this will get evaluated on elaboration.
-        dynnames <- mkDynNames args
-        let lhs = apply (IVar fc pename) (map (IBindVar fc) dynnames)
-        rhs <- mkRHSargs fnty (IVar fc fn) dynnames args
-        pure (Just [PatClause fc lhs rhs])
+getSpecPats fc pename fn stk fnty args sargs
+   = traverseOpt (traverse $ unelabPat pename) . specByVar sargs
   where
-    mkDynNames : List (Nat, ArgMode) -> Core (List Name)
-    mkDynNames [] = pure []
-    mkDynNames ((_, Dynamic) :: as) = [| genVarName "_pe" :: mkDynNames as |]
-    mkDynNames (_ :: as) = mkDynNames as
-
-    -- Build a RHS from the type of the function to be specialised, the
-    -- dynamic argument names, and the list of given arguments. We assume
-    -- the latter two correspond appropriately.
-    mkRHSargs : ClosedNF -> RawImp -> List Name -> List (Nat, ArgMode) ->
-                Core RawImp
-    mkRHSargs (NBind _ x (Pi _ _ Explicit _) sc) app (a :: as) ((_, Dynamic) :: ds)
-        = do defs <- get Ctxt
-             sc' <- sc defs (toClosure defaultOpts Env.empty (Erased fc Placeholder))
-             mkRHSargs sc' (IApp fc app (IVar fc a)) as ds
-    mkRHSargs (NBind _ x (Pi {}) sc) app (a :: as) ((_, Dynamic) :: ds)
-        = do defs <- get Ctxt
-             sc' <- sc defs (toClosure defaultOpts Env.empty (Erased fc Placeholder))
-             mkRHSargs sc' (INamedApp fc app x (IVar fc a)) as ds
-    mkRHSargs (NBind _ x (Pi _ _ Explicit _) sc) app as ((_, Static tm) :: ds)
-        = do defs <- get Ctxt
-             sc' <- sc defs (toClosure defaultOpts Env.empty (Erased fc Placeholder))
-             tm' <- unelabNoSugar Env.empty tm
-             mkRHSargs sc' (IApp fc app (map rawName tm')) as ds
-    mkRHSargs (NBind _ x (Pi _ _ Implicit _) sc) app as ((_, Static tm) :: ds)
-        = do defs <- get Ctxt
-             sc' <- sc defs (toClosure defaultOpts Env.empty (Erased fc Placeholder))
-             tm' <- unelabNoSugar Env.empty tm
-             mkRHSargs sc' (INamedApp fc app x (map rawName tm')) as ds
-    mkRHSargs (NBind _ _ (Pi _ _ AutoImplicit _) sc) app as ((_, Static tm) :: ds)
-        = do defs <- get Ctxt
-             sc' <- sc defs (toClosure defaultOpts Env.empty (Erased fc Placeholder))
-             tm' <- unelabNoSugar Env.empty tm
-             mkRHSargs sc' (IAutoApp fc app (map rawName tm')) as ds
-    -- Type will depend on the value here (we assume a variadic function) but
-    -- the argument names are still needed
-    mkRHSargs ty app (a :: as) ((_, Dynamic) :: ds)
-        = mkRHSargs ty (IApp fc app (IVar fc a)) as ds
-    mkRHSargs _ app _ _
-        = pure app
-
     getRawArgs : List (Arg' Name) -> RawImp -> List (Arg' Name)
     getRawArgs args (IApp fc f arg) = getRawArgs (Explicit fc arg :: args) f
     getRawArgs args (INamedApp fc f n arg)
@@ -214,12 +162,6 @@ getSpecPats fc pename fn stk fnty args sargs pats
                       IHole fc _ => Implicit fc False
                       tm => tm
              pure (PatClause fc lhs' (map rawName rhs))
-
-    unelabLHS : Name -> (vs ** (Env Term vs, Term vs, Term vs)) ->
-                Core RawImp
-    unelabLHS pename (_ ** (env, lhs, rhs))
-        = do lhsapp <- unelabNoSugar env lhs
-             pure $ dropArgs pename (map rawName lhsapp)
 
 -- Get the reducible names in a function to be partially evaluated. In practice,
 -- that's all the functions it refers to
