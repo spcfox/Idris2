@@ -85,10 +85,11 @@ defined : {vars : _} ->
           Maybe (IsDefined n vars)
 defined n [] = Nothing
 defined {vars = x :: xs} n (b :: env)
-    = case nameEq n x of
-           Nothing => do MkIsDefined rig prf <- defined n env
-                         pure (MkIsDefined rig (Later prf))
-           Just Refl => Just (MkIsDefined (multiplicity b) First)
+    = case n == x of
+           False => do MkIsDefined rig prf <- defined n env
+                       pure (MkIsDefined rig (Later prf))
+           True => do let def : IsDefined x (x :: xs) = MkIsDefined (multiplicity b) First
+                      Just (believe_me def)
 
 -- Bind additional pattern variables in an LHS, when checking an LHS in an
 -- outer environment

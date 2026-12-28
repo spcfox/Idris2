@@ -321,7 +321,8 @@ Eq Name where
     (==) (UN x) (UN y) = x == y
     (==) (MN x y) (MN x' y') = y == y' && x == x'
     (==) (PV x y) (PV x' y') = x == x' && y == y'
-    (==) (DN _ n) (DN _ n') = n == n'
+    (==) n (DN _ n') = n == n'
+    (==) (DN _ n) n' = n == n'
     (==) (Nested x y) (Nested x' y') = x == x' && y == y'
     (==) (CaseBlock x y) (CaseBlock x' y') = y == y' && x == x'
     (==) (WithBlock x y) (WithBlock x' y') = y == y' && x == x'
@@ -449,4 +450,3 @@ closeMatch (NS pathTest nameTest) (NS pathRef nameRef)
     in map ((<= closeNamespaceDistance) . sum) tests
 closeMatch (UN (Basic test)) (UN (Basic ref)) = closeDistance test ref
 closeMatch _ _ = pure False
-
